@@ -374,7 +374,7 @@ const { blocks, warnings } = slackmd(md);
 | `TABLE_ROWS_TRUNCATED` | Table had more rows than Slack's limit |
 | `TABLE_COLS_TRUNCATED` | Table had more columns than Slack's limit |
 | `HTML_STRIPPED` | Raw HTML was removed from output |
-| `BLOCK_LIMIT_EXCEEDED` | More than 50 blocks; excess blocks were dropped |
+| `BLOCK_LIMIT_EXCEEDED` | More than 50 blocks (Slack's per-message limit); blocks are returned unchanged — split them across multiple messages |
 | `MARKDOWN_BLOCK_CHAR_LIMIT` | `markdown` engine content exceeded 12,000 chars |
 | `EMPTY_BUTTONS` | `:::buttons` had no `::button` items; block skipped |
 | `EMPTY_FIELDS` | `:::fields` had no items; block skipped |
