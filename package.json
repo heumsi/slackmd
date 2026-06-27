@@ -1,9 +1,29 @@
 {
   "name": "@heumsi/slackmd",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Convert Markdown to Slack Block Kit JSON. Inspired by emailmd.",
+  "keywords": [
+    "slack",
+    "block-kit",
+    "blockkit",
+    "markdown",
+    "mrkdwn",
+    "slack-api",
+    "slack-bot",
+    "cli",
+    "chat-postmessage"
+  ],
   "type": "module",
   "license": "MIT",
+  "author": "heumsi",
+  "homepage": "https://github.com/heumsi/slackmd#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heumsi/slackmd.git"
+  },
+  "bugs": {
+    "url": "https://github.com/heumsi/slackmd/issues"
+  },
   "bin": { "slackmd": "./dist/cli.js" },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -17,6 +37,10 @@
   },
   "files": ["dist"],
   "engines": { "node": ">=20" },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
