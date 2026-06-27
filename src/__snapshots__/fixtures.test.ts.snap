@@ -1,0 +1,361 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`fixtures > markdown: release-notes 1`] = `
+{
+  "blocks": [
+    {
+      "text": "# 릴리스 노트 v2.0
+
+**중요**: 이번 릴리스는 *주요* 변경을 포함합니다. 자세한 건 \`CHANGELOG\`를 확인하세요.
+
+## 새 기능
+
+- 빠른 검색 :mag:
+- 다크 모드
+  - 자동 전환
+  - 수동 토글
+- [문서](https://example.com)를 업데이트했습니다
+
+### 체크리스트
+
+- [x] 디자인 완료
+- [ ] QA 통과
+
+> 베타 기간 동안 피드백을 환영합니다.
+
+***
+
+| 환경   | 상태  |
+| ---- | --- |
+| prod | 정상  |
+| dev  | 점검중 |",
+      "type": "markdown",
+    },
+    {
+      "alt_text": "릴리스 배너",
+      "image_url": "https://placehold.co/600x160.png",
+      "type": "image",
+    },
+  ],
+  "warnings": [],
+}
+`;
+
+exports[`fixtures > rich_text: release-notes 1`] = `
+{
+  "blocks": [
+    {
+      "text": {
+        "emoji": true,
+        "text": "릴리스 노트 v2.0",
+        "type": "plain_text",
+      },
+      "type": "header",
+    },
+    {
+      "elements": [
+        {
+          "elements": [
+            {
+              "style": {
+                "bold": true,
+              },
+              "text": "중요",
+              "type": "text",
+            },
+            {
+              "text": ": 이번 릴리스는 ",
+              "type": "text",
+            },
+            {
+              "style": {
+                "italic": true,
+              },
+              "text": "주요",
+              "type": "text",
+            },
+            {
+              "text": " 변경을 포함합니다. 자세한 건 ",
+              "type": "text",
+            },
+            {
+              "style": {
+                "code": true,
+              },
+              "text": "CHANGELOG",
+              "type": "text",
+            },
+            {
+              "text": "를 확인하세요.",
+              "type": "text",
+            },
+          ],
+          "type": "rich_text_section",
+        },
+      ],
+      "type": "rich_text",
+    },
+    {
+      "text": {
+        "emoji": true,
+        "text": "새 기능",
+        "type": "plain_text",
+      },
+      "type": "header",
+    },
+    {
+      "elements": [
+        {
+          "elements": [
+            {
+              "elements": [
+                {
+                  "text": "빠른 검색 ",
+                  "type": "text",
+                },
+                {
+                  "name": "mag",
+                  "type": "emoji",
+                },
+              ],
+              "type": "rich_text_section",
+            },
+            {
+              "elements": [
+                {
+                  "text": "다크 모드",
+                  "type": "text",
+                },
+              ],
+              "type": "rich_text_section",
+            },
+          ],
+          "indent": 0,
+          "style": "bullet",
+          "type": "rich_text_list",
+        },
+        {
+          "elements": [
+            {
+              "elements": [
+                {
+                  "text": "자동 전환",
+                  "type": "text",
+                },
+              ],
+              "type": "rich_text_section",
+            },
+            {
+              "elements": [
+                {
+                  "text": "수동 토글",
+                  "type": "text",
+                },
+              ],
+              "type": "rich_text_section",
+            },
+          ],
+          "indent": 1,
+          "style": "bullet",
+          "type": "rich_text_list",
+        },
+        {
+          "elements": [
+            {
+              "elements": [
+                {
+                  "text": "문서",
+                  "type": "link",
+                  "url": "https://example.com",
+                },
+                {
+                  "text": "를 업데이트했습니다",
+                  "type": "text",
+                },
+              ],
+              "type": "rich_text_section",
+            },
+          ],
+          "indent": 0,
+          "style": "bullet",
+          "type": "rich_text_list",
+        },
+      ],
+      "type": "rich_text",
+    },
+    {
+      "elements": [
+        {
+          "elements": [
+            {
+              "style": {
+                "bold": true,
+              },
+              "text": "체크리스트",
+              "type": "text",
+            },
+          ],
+          "type": "rich_text_section",
+        },
+      ],
+      "type": "rich_text",
+    },
+    {
+      "elements": [
+        {
+          "elements": [
+            {
+              "elements": [
+                {
+                  "text": "☑ 디자인 완료",
+                  "type": "text",
+                },
+              ],
+              "type": "rich_text_section",
+            },
+            {
+              "elements": [
+                {
+                  "text": "☐ QA 통과",
+                  "type": "text",
+                },
+              ],
+              "type": "rich_text_section",
+            },
+          ],
+          "indent": 0,
+          "style": "bullet",
+          "type": "rich_text_list",
+        },
+      ],
+      "type": "rich_text",
+    },
+    {
+      "elements": [
+        {
+          "elements": [
+            {
+              "text": "베타 기간 동안 피드백을 환영합니다.",
+              "type": "text",
+            },
+          ],
+          "type": "rich_text_quote",
+        },
+      ],
+      "type": "rich_text",
+    },
+    {
+      "type": "divider",
+    },
+    {
+      "column_settings": [
+        {
+          "align": "left",
+        },
+        {
+          "align": "left",
+        },
+      ],
+      "rows": [
+        [
+          {
+            "elements": [
+              {
+                "elements": [
+                  {
+                    "text": "환경",
+                    "type": "text",
+                  },
+                ],
+                "type": "rich_text_section",
+              },
+            ],
+            "type": "rich_text",
+          },
+          {
+            "elements": [
+              {
+                "elements": [
+                  {
+                    "text": "상태",
+                    "type": "text",
+                  },
+                ],
+                "type": "rich_text_section",
+              },
+            ],
+            "type": "rich_text",
+          },
+        ],
+        [
+          {
+            "elements": [
+              {
+                "elements": [
+                  {
+                    "text": "prod",
+                    "type": "text",
+                  },
+                ],
+                "type": "rich_text_section",
+              },
+            ],
+            "type": "rich_text",
+          },
+          {
+            "elements": [
+              {
+                "elements": [
+                  {
+                    "text": "정상",
+                    "type": "text",
+                  },
+                ],
+                "type": "rich_text_section",
+              },
+            ],
+            "type": "rich_text",
+          },
+        ],
+        [
+          {
+            "elements": [
+              {
+                "elements": [
+                  {
+                    "text": "dev",
+                    "type": "text",
+                  },
+                ],
+                "type": "rich_text_section",
+              },
+            ],
+            "type": "rich_text",
+          },
+          {
+            "elements": [
+              {
+                "elements": [
+                  {
+                    "text": "점검중",
+                    "type": "text",
+                  },
+                ],
+                "type": "rich_text_section",
+              },
+            ],
+            "type": "rich_text",
+          },
+        ],
+      ],
+      "type": "table",
+    },
+    {
+      "alt_text": "릴리스 배너",
+      "image_url": "https://placehold.co/600x160.png",
+      "type": "image",
+    },
+  ],
+  "warnings": [],
+}
+`;
