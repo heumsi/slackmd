@@ -23,4 +23,9 @@ describe("tableToBlock", () => {
     const block = tableToBlock(tableOf("| a | b |\n| - | - |\n| 1 | 2 |\n"), DEFAULT_OPTIONS, []);
     expect(block.column_settings).toEqual([{ align: "left" }, { align: "left" }]);
   });
+
+  it("maps center alignment", () => {
+    const block = tableToBlock(tableOf("| a |\n| :-: |\n| 1 |\n"), DEFAULT_OPTIONS, []);
+    expect(block.column_settings).toEqual([{ align: "center" }]);
+  });
 });

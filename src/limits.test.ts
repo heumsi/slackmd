@@ -16,4 +16,9 @@ describe("applyLimits", () => {
     expect(applyLimits(blocks, warnings)).toEqual(blocks);
     expect(warnings).toHaveLength(0);
   });
+
+  it("returns blocks unchanged when over the limit", () => {
+    const blocks: Block[] = Array.from({ length: 51 }, () => ({ type: "divider" }));
+    expect(applyLimits(blocks, [])).toBe(blocks);
+  });
 });

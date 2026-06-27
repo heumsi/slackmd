@@ -31,4 +31,11 @@ describe("listToBlock", () => {
     expect(first.elements[0]?.elements[0]).toEqual({ type: "text", text: "☑ done" });
     expect(first.elements[1]?.elements[0]).toEqual({ type: "text", text: "☐ todo" });
   });
+
+  it("uses emoji checkboxes when taskList is emoji", () => {
+    const block = listToBlock(listOf("- [x] done\n"), { ...DEFAULT_OPTIONS, taskList: "emoji" }, []);
+    const first = block.elements[0];
+    if (first?.type !== "rich_text_list") throw new Error("expected list");
+    expect(first.elements[0]?.elements[0]).toEqual({ type: "emoji", name: "white_check_mark" });
+  });
 });

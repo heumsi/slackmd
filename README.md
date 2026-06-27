@@ -187,7 +187,7 @@ slackmd(md, { headerLevel: 3 });
 slackmd notes.md --header-level 3
 ```
 
-Header block text is truncated to 150 characters. Inline formatting (bold, italic, etc.) inside a heading is flattened to plain text — see `HEADER_TRUNCATED` and `HEADER_FALLBACK_BOLD` in [Warnings](#warnings).
+If a heading exceeds 150 characters or contains inline formatting (bold, italic, links, etc.), it falls back to a bold `rich_text` block — all text is preserved, nothing is cut. See `HEADER_TRUNCATED` and `HEADER_FALLBACK_BOLD` in [Warnings](#warnings).
 
 ---
 
@@ -367,7 +367,7 @@ const { blocks, warnings } = slackmd(md);
 
 | Code | Meaning |
 |---|---|
-| `HEADER_TRUNCATED` | Heading text exceeded 150 chars and was cut |
+| `HEADER_TRUNCATED` | Heading exceeded 150 chars; rendered as bold rich_text instead of a header block (no text lost) |
 | `HEADER_FALLBACK_BOLD` | Heading with inline formatting fell back to bold `rich_text` |
 | `QUOTE_FLATTENED` | Blockquote content was flattened to plain text |
 | `LIST_ITEM_FLATTENED` | List item content was flattened |
@@ -390,7 +390,7 @@ const { blocks, warnings } = slackmd(md);
 | Limit | Value | Warning |
 |---|---|---|
 | Blocks per message | 50 | `BLOCK_LIMIT_EXCEEDED` |
-| Header block text | 150 chars | `HEADER_TRUNCATED` |
+| Header block text | 150 chars (falls back to bold rich_text; no text lost) | `HEADER_TRUNCATED` |
 | `markdown` block content | 12,000 chars | `MARKDOWN_BLOCK_CHAR_LIMIT` |
 
 These are Slack platform limits, not slackmd restrictions.

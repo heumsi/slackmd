@@ -4,6 +4,7 @@ import type { Block, ResolvedOptions, Warning } from "../types.js";
 
 export function headingToBlocks(node: Heading, opts: ResolvedOptions, warnings: Warning[]): Block[] {
   const text = collectPlainText(node.children);
+  if (!text.trim()) return [];
   const useHeader = node.depth <= opts.headerLevel;
   const simple = node.children.every((c) => c.type === "text");
 

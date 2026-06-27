@@ -39,7 +39,7 @@ function buttons(node: ContainerDirective, warnings: Warning[]): Block[] {
   return [{ type: "actions", elements } satisfies ActionsBlock];
 }
 
-function context(node: ContainerDirective): Block[] {
+function context(node: ContainerDirective, warnings: Warning[]): Block[] {
   const elements: ContextBlock["elements"] = [];
   for (const child of node.children) {
     if (child.type === "paragraph") {
@@ -49,6 +49,10 @@ function context(node: ContainerDirective): Block[] {
       const text = phrasingToMrkdwn(child.children.filter((c) => c.type !== "image") as PhrasingContent[]);
       if (text.trim()) elements.unshift({ type: "mrkdwn", text } satisfies Mrkdwn);
     }
+  }
+  if (elements.length === 0) {
+    warnings.push({ code: "EMPTY_CONTEXT", message: "context directive had no content." });
+    return [];
   }
   return [{ type: "context", elements }];
 }
@@ -98,7 +102,7 @@ export function directiveToBlocks(node: Directive, opts: ResolvedOptions, warnin
   if (node.type !== "containerDirective") return [];
   switch (node.name) {
     case "buttons": return buttons(node, warnings);
-    case "context": return context(node);
+    case "context": return context(node, warnings);
     case "fields": return fields(node, warnings);
     case "callout": return callout(node, opts);
     default:

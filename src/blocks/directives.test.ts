@@ -51,4 +51,11 @@ describe("directiveToBlocks", () => {
     expect(out).toEqual([]);
     expect(warnings.some((w) => w.code === "EMPTY_FIELDS")).toBe(true);
   });
+
+  it("warns and emits nothing for an empty context directive", () => {
+    const warnings: Warning[] = [];
+    const out = directiveToBlocks(directiveOf(":::context\n:::\n"), DEFAULT_OPTIONS, warnings);
+    expect(out).toEqual([]);
+    expect(warnings.some((w) => w.code === "EMPTY_CONTEXT")).toBe(true);
+  });
 });

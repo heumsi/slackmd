@@ -37,4 +37,8 @@ describe("headingToBlocks", () => {
     expect(blocks[0]?.type).toBe("rich_text");
     expect(warnings.some((w) => w.code === "HEADER_TRUNCATED")).toBe(true);
   });
+
+  it("skips an empty heading", () => {
+    expect(headingToBlocks(headingOf("#  "), DEFAULT_OPTIONS, [])).toEqual([]);
+  });
 });
