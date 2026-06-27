@@ -18,4 +18,10 @@ describe("runCli", () => {
     const { stdout } = await runCli(["--engine", "markdown"], "# Hi\n\ntext");
     expect(JSON.parse(stdout).blocks[0].type).toBe("markdown");
   });
+
+  it("emits compact JSON with --minify", async () => {
+    const { stdout } = await runCli(["--minify"], "# Hi");
+    expect(stdout).not.toContain("\n");
+    expect(JSON.parse(stdout).blocks[0].type).toBe("header");
+  });
 });

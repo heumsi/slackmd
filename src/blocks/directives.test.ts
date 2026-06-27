@@ -3,6 +3,7 @@ import type { ContainerDirective } from "mdast-util-directive";
 import { parse } from "../parse.js";
 import { directiveToBlocks } from "./directives.js";
 import { DEFAULT_OPTIONS } from "../types.js";
+import type { Warning } from "../types.js";
 
 function directiveOf(md: string): ContainerDirective {
   const node = parse(md).children[0];
@@ -35,5 +36,19 @@ describe("directiveToBlocks", () => {
       type: "rich_text",
       elements: [{ type: "rich_text_quote", elements: [{ type: "text", text: "⚠️ " }, { type: "text", text: "be careful" }] }],
     });
+  });
+
+  it("does not prefix a newline when callout's first child is a paragraph", () => {
+    const out = directiveToBlocks(directiveOf(":::callout{level=info}\nhello\n:::\n"), DEFAULT_OPTIONS, []);
+    const quote = (out[0] as { elements: { elements: unknown[] }[] }).elements[0]!;
+    // elements: [ {text:"ℹ️ "}, {text:"hello"} ] — no "\n" element present
+    expect(JSON.stringify(quote.elements)).not.toContain("\\n");
+  });
+
+  it("warns and emits nothing for an empty fields directive", () => {
+    const warnings: Warning[] = [];
+    const out = directiveToBlocks(directiveOf(":::fields\n:::\n"), DEFAULT_OPTIONS, warnings);
+    expect(out).toEqual([]);
+    expect(warnings.some((w) => w.code === "EMPTY_FIELDS")).toBe(true);
   });
 });

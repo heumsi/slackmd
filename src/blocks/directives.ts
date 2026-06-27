@@ -68,6 +68,10 @@ function fields(node: ContainerDirective, warnings: Warning[]): Block[] {
     }
   }
   let fieldItems = items;
+  if (fieldItems.length === 0) {
+    warnings.push({ code: "EMPTY_FIELDS", message: "fields directive had no items." });
+    return [];
+  }
   if (fieldItems.length > 10) {
     warnings.push({ code: "FIELDS_TRUNCATED", message: "fields directive exceeded 10 items; extras dropped." });
     fieldItems = fieldItems.slice(0, 10);
@@ -79,12 +83,14 @@ function callout(node: ContainerDirective, opts: ResolvedOptions): Block[] {
   const level = attr(node, "level") ?? "note";
   const emoji = CALLOUT_EMOJI[level] ?? CALLOUT_EMOJI.note!;
   const inline: RtInline[] = [{ type: "text", text: `${emoji} ` }];
-  node.children.forEach((child, i) => {
+  let seenParagraph = false;
+  for (const child of node.children) {
     if (child.type === "paragraph") {
-      if (i > 0) inline.push({ type: "text", text: "\n" });
+      if (seenParagraph) inline.push({ type: "text", text: "\n" });
       inline.push(...phrasingToRich(child.children, {}, opts));
+      seenParagraph = true;
     }
-  });
+  }
   return [{ type: "rich_text", elements: [{ type: "rich_text_quote", elements: inline }] }];
 }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { slackmd } from "./index.js";
 import type { Engine, TaskListStyle } from "./types.js";
 
@@ -10,7 +10,6 @@ interface CliOptions {
   taskList?: TaskListStyle;
   wrap: "message" | "blocks";
   out?: string;
-  pretty?: boolean;
   minify?: boolean;
 }
 
@@ -24,7 +23,6 @@ export async function runCli(argv: string[], stdin: string): Promise<{ stdout: s
     .option("--header-level <n>", "header block boundary level")
     .option("--task-list <style>", "unicode | emoji")
     .option("--wrap <mode>", "message | blocks", "message")
-    .option("--pretty", "pretty-print JSON")
     .option("--minify", "minify JSON")
     .exitOverride();
 
@@ -45,7 +43,6 @@ export async function runCli(argv: string[], stdin: string): Promise<{ stdout: s
   const stdout = JSON.stringify(payload, null, indent);
 
   if (opts.out) {
-    const { writeFileSync } = await import("node:fs");
     writeFileSync(opts.out, stdout);
     return { stdout: "", exitCode: 0 };
   }
