@@ -6,26 +6,26 @@
 [![license](https://img.shields.io/npm/l/@heumsi/slackmd)](LICENSE)
 [![made for Slack Block Kit](https://img.shields.io/badge/made%20for-Slack%20Block%20Kit-4A154B)](https://docs.slack.dev/block-kit/)
 
-`slackmd` converts Markdown into [Slack Block Kit](https://docs.slack.dev/block-kit/) JSON that you can drop straight into `chat.postMessage`'s `blocks` field.
+`slackmd` converts Markdown into [Slack Block Kit](https://docs.slack.dev/block-kit/) JSON you can drop straight into `chat.postMessage`'s `blocks` field.
 
-It is **inspired by [emailmd](https://www.emailmd.dev)** — if emailmd turns Markdown into email-safe HTML, slackmd turns Markdown into Slack-safe Block Kit. Same idea, different target: write in a format you already know, get clean output for a fussy rendering surface. If you've used emailmd, slackmd should feel immediately familiar.
+It is **inspired by [emailmd](https://www.emailmd.dev)** — where emailmd turns Markdown into email-safe HTML, slackmd turns it into Slack-safe Block Kit. Write in a format you already know; get clean output for a fussy rendering surface. If you've used emailmd, slackmd should feel immediately familiar.
 
 ---
 
 ## Why slackmd?
 
-Slack now has a native `markdown` block, so why a tool?
+Slack has a native `markdown` block — so why a tool? Because it falls short exactly where rich messages need it:
 
-| Feature | Raw `markdown` block | slackmd |
+| | Raw `markdown` block | slackmd |
 |---|---|---|
-| Images | Degrades to link text | Proper `image` blocks |
-| Headings | Treated as `# Heading` text | `header` blocks |
-| Buttons, footers | Not possible | `actions`, `context` blocks via directives |
-| Tables | Flattened text | Native `table` blocks |
-| Reviewable output | Opaque string | Diffable, testable JSON |
-| Warnings | None | `warnings[]` array surfacing limits + issues |
+| Images | Degraded to link text | Real `image` blocks |
+| Headings | All levels render identically | `header` blocks (visual hierarchy) |
+| Buttons / footers | Not possible | `actions` / `context` via directives |
+| Tables | Best-effort text | Native `table` blocks |
+| Output | Opaque string | Diffable, testable JSON |
+| Problems | Silent | Surfaced in a `warnings[]` array |
 
-The `markdown` engine is available for cases where you want it, but `rich_text` (the default) gives you structured Block Kit with broad compatibility across all bot types.
+slackmd compiles Markdown to fully structured Block Kit by default — and can still emit a native `markdown` block when you want one (see [Rendering engines](#rendering-engines)).
 
 ---
 
@@ -35,68 +35,45 @@ The `markdown` engine is available for cases where you want it, but `rich_text` 
 npm install @heumsi/slackmd
 ```
 
-**Requirements:** Node.js ≥ 20, ESM project (the package is pure ESM).
+Requires Node.js ≥ 20. The package is pure ESM.
 
 ---
 
 ## Quick start
 
-### Library
+**Library**
 
 ```ts
 import { slackmd } from "@heumsi/slackmd";
 
-const md = `
+const { blocks, warnings } = slackmd(`
 # Deployment complete
 
 The service is now running in **us-east-1**.
 
 - Version: 2.3.1
 - Duration: 45s
-`;
+`);
 
-const { blocks, warnings } = slackmd(md);
-// Pass blocks directly to Slack:
 await client.chat.postMessage({ channel: "#deploys", blocks });
 ```
 
-`slackmd` is a pure function — it never throws. Problems surface as `warnings`:
+`slackmd` is a pure function and never throws. Anything that can't map cleanly to Block Kit is downgraded gracefully and reported in `warnings` — see [Warnings and limits](#warnings-and-limits).
 
-```ts
-const { blocks, warnings } = slackmd(md, { engine: "rich_text" });
-
-for (const w of warnings) {
-  console.warn(`[${w.code}] ${w.message}${w.line ? ` (line ${w.line})` : ""}`);
-}
-```
-
-### CLI
+**CLI**
 
 ```bash
-# From a file (pretty-printed JSON, wrapped in { "blocks": [...] })
-slackmd notes.md
-
-# From stdin
-cat release-notes.md | slackmd
-
-# Write to a file
-slackmd notes.md -o payload.json
-
-# Bare array (for Slack API `blocks` field directly)
-cat notes.md | slackmd --wrap blocks
-
-# Compact JSON
-cat notes.md | slackmd --minify
-
-# Use the markdown engine
-cat notes.md | slackmd --engine markdown
+slackmd notes.md                 # → { "blocks": [...] } on stdout
+cat notes.md | slackmd --minify  # compact, reading from stdin
 ```
+
+Full flags are in the [CLI reference](#cli-reference).
 
 ---
 
 ## Worked example
 
-**Input (Markdown):**
+**Input**
 
 ```markdown
 ---
@@ -125,7 +102,7 @@ Reported by PagerDuty · auto-posted by slackmd
 :::
 ```
 
-**Output (abbreviated Block Kit):**
+**Output** (abbreviated)
 
 ```json
 {
@@ -155,67 +132,36 @@ slackmd targets the **message surface** (`chat.postMessage`) and emits only mess
 | `- item`, `* item` | `rich_text_list` (bullet) |
 | `1. item` | `rich_text_list` (ordered) |
 | `  - nested` | `rich_text_list` with `indent` |
-| `- [ ] task`, `- [x] done` | `rich_text_list` with ☐/☑ (unicode) or emoji |
+| `- [ ] task`, `- [x] done` | `rich_text_list` with ☐/☑ (or emoji) |
 | `> blockquote` | `rich_text_quote` |
 | ` ```lang … ``` ` | `rich_text_preformatted` |
 | `---` | `divider` block |
 | `![alt](url)` | `image` block |
 | GFM table | `table` block (column alignment preserved) |
-| Raw HTML | Stripped + `HTML_STRIPPED` warning |
-| `:::buttons`, `:::context`, `:::fields`, `:::callout` | See [Directives](#directives) |
-
----
-
-## Heading strategy
-
-By default (`headerLevel: 2`), headings at level ≤ 2 become `header` blocks; H3 and deeper become bold `rich_text_section` elements.
-
-```
-# H1   → header block
-## H2  → header block
-### H3 → bold rich_text  (no header block in Slack below H2)
-```
-
-Change the cutoff with `headerLevel`:
-
-```ts
-// Treat H1–H3 as header blocks
-slackmd(md, { headerLevel: 3 });
-```
-
-```bash
-slackmd notes.md --header-level 3
-```
-
-If a heading exceeds 150 characters or contains inline formatting (bold, italic, links, etc.), it falls back to a bold `rich_text` block — all text is preserved, nothing is cut. See `HEADER_TRUNCATED` and `HEADER_FALLBACK_BOLD` in [Warnings](#warnings).
+| Raw HTML | stripped (`HTML_STRIPPED` warning) |
+| `:::buttons` `:::context` `:::fields` `:::callout` | see [Directives](#directives) |
 
 ---
 
 ## Rendering engines
 
+Set the engine via the `engine` option (or `--engine` on the CLI).
+
 ### `rich_text` (default)
 
-Parses Markdown and emits fully structured Block Kit. Images become `image` blocks, tables become `table` blocks, headings become `header` blocks. Recommended for all standard bots.
-
-```ts
-slackmd(md, { engine: "rich_text" });
-```
+Parses Markdown and emits fully structured Block Kit — `header`, `rich_text`, `table`, `image`, `divider`, and directive blocks. Full control over the output, broad compatibility across all bot types. Recommended.
 
 ### `markdown`
 
-Passes prose through Slack's native `markdown` block (a single string of Slack-flavored markdown), intercepting images (→ `image` blocks) and directives.
+Passes prose through Slack's native `markdown` block (one Slack-flavored Markdown string), intercepting only what that block can't do well: images become `image` blocks and directives become their own blocks.
 
-```ts
-slackmd(md, { engine: "markdown" });
-```
-
-> **Caveat:** Slack's documentation associates the `markdown` block with AI-feature apps. Its availability for plain bot tokens is not guaranteed. Use `rich_text` when in doubt.
+> **Caveat:** Slack documents the `markdown` block as tied to AI-feature apps, so its availability for a plain bot token isn't guaranteed. Prefer `rich_text` when in doubt.
 
 ---
 
 ## Directives
 
-Slack-native components that Markdown has no syntax for, expressed with [remark-directive](https://github.com/remarkjs/remark-directive) syntax. Directives work in both engines.
+Slack-native components that Markdown has no syntax for, written with [remark-directive](https://github.com/remarkjs/remark-directive) syntax. Directives work in both engines.
 
 ### `buttons` → `actions` block
 
@@ -227,10 +173,7 @@ Slack-native components that Markdown has no syntax for, expressed with [remark-
 :::
 ```
 
-Produces an `actions` block with `button` elements. Each `::button` supports:
-- `url` — link opened when clicked
-- `style` — `primary` (green) or `danger` (red); omit for default
-- `value` — payload sent to your action handler
+Each `::button` supports `url` (link to open), `style` (`primary` or `danger`; omit for default), and `value` (payload for your action handler). An empty `:::buttons` is skipped with an `EMPTY_BUTTONS` warning.
 
 ### `context` → `context` block
 
@@ -240,9 +183,9 @@ Posted by **DeployBot** · Region: us-east-1
 :::
 ```
 
-Produces a `context` block with mrkdwn content — ideal for small footers, captions, and metadata.
+Small, muted text (with optional images) — ideal for footers, captions, and metadata.
 
-### `fields` → `section` with 2-column fields
+### `fields` → `section` with two-column fields
 
 ```markdown
 :::fields
@@ -252,29 +195,13 @@ Produces a `context` block with mrkdwn content — ideal for small footers, capt
 :::
 ```
 
-Produces a `section` block with a `fields` array rendered in a 2-column grid. Empty fields list produces no block and an `EMPTY_FIELDS` warning.
+Each list item becomes a field, rendered in a two-column grid. An empty `:::fields` is skipped with an `EMPTY_FIELDS` warning.
 
-### `callout` → `rich_text_quote` with leading emoji
+### `callout` → `rich_text_quote` with a leading emoji
 
 ```markdown
-:::callout{level=info}
-This is an informational note.
-:::
-
 :::callout{level=warning}
 Avoid deploying during peak hours.
-:::
-
-:::callout{level=error}
-The service is down.
-:::
-
-:::callout{level=success}
-Deployment complete.
-:::
-
-:::callout{level=note}
-See the runbook for details.
 :::
 ```
 
@@ -284,15 +211,23 @@ See the runbook for details.
 | `warning` | ⚠️ | Caution / potential issue |
 | `error` | ⛔ | Errors / failures |
 | `success` | ✅ | Confirmations |
-| `note` | 📝 | Notes / reminders |
+| `note` (default) | 📝 | Notes / reminders |
 
-> Slack's `alert` block is modal-only. Callouts render as `rich_text_quote` blocks so they display in messages.
+> Slack's `alert` block is modal-only, so callouts render as `rich_text_quote` blocks to display in messages.
 
 ---
 
-## Frontmatter options
+## Configuration
 
-Add a YAML frontmatter block at the top of a Markdown file to set defaults for that document:
+The same three options can be passed to the library, set in a document's frontmatter, or (on the CLI) given as flags. Precedence: **caller option > frontmatter > default**.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `engine` | `rich_text` \| `markdown` | `rich_text` | Rendering engine (see [above](#rendering-engines)) |
+| `headerLevel` | `1`–`6` | `2` | Highest heading level that becomes a `header` block; deeper headings become bold text |
+| `taskList` | `unicode` \| `emoji` | `unicode` | Task checkbox style: `☐`/`☑` or `:white_large_square:`/`:white_check_mark:` |
+
+**Frontmatter** — set defaults for a single document:
 
 ```markdown
 ---
@@ -304,15 +239,9 @@ taskList: unicode
 # My document
 ```
 
-**Precedence:** caller option > frontmatter > built-in default.
+Unknown keys or invalid values are ignored with a warning (`UNKNOWN_FRONTMATTER_KEY` / `INVALID_FRONTMATTER_VALUE`).
 
-| Key | Type | Default | Description |
-|---|---|---|---|
-| `engine` | `rich_text` \| `markdown` | `rich_text` | Rendering engine |
-| `headerLevel` | number (1–6) | `2` | Max heading level that emits a `header` block |
-| `taskList` | `unicode` \| `emoji` | `unicode` | Task checkbox style: ☐/☑ or emoji |
-
-Unknown frontmatter keys produce an `UNKNOWN_FRONTMATTER_KEY` warning. Invalid values produce `INVALID_FRONTMATTER_VALUE`.
+**Headings** — Markdown has six heading levels; Slack's `header` block has a single size and holds plain text only. So levels up to `headerLevel` become `header` blocks and the rest become bold `rich_text`. A heading longer than 150 characters or containing inline formatting also falls back to bold `rich_text` — **no text is lost** (`HEADER_TRUNCATED` / `HEADER_FALLBACK_BOLD`).
 
 ---
 
@@ -330,100 +259,42 @@ slackmd [input] [options]
 | `--header-level <n>` | `2` | Max heading level for `header` blocks |
 | `--task-list <style>` | `unicode` | `unicode` or `emoji` task checkboxes |
 | `--wrap <mode>` | `message` | `message` → `{ "blocks": [...] }`; `blocks` → bare array |
-| `--minify` | false | Compact JSON (default is 2-space pretty-printed) |
-
-### Examples
+| `--minify` | off | Compact JSON (default output is 2-space pretty-printed) |
 
 ```bash
-# Convert a file, write to stdout
-slackmd release.md
-
-# Pipe from stdin, wrap as bare array
+# Pipe from stdin, emit a bare array for the Slack API `blocks` field
 cat release.md | slackmd --wrap blocks
 
-# Compact output, ready to pipe into another tool
-slackmd release.md --minify
-
-# Use the markdown engine, write to a file
+# markdown engine, written to a file
 slackmd release.md --engine markdown -o payload.json
 
-# H1–H3 become header blocks, task items use emoji
+# H1–H3 as header blocks, emoji task checkboxes
 slackmd notes.md --header-level 3 --task-list emoji
-
-# Combine: bare array, compact, markdown engine
-cat notes.md | slackmd --wrap blocks --minify --engine markdown
 ```
-
----
-
-## Warnings
-
-`slackmd` never throws. Anything that can't be represented exactly in Block Kit is handled gracefully and surfaced in `warnings`:
-
-```ts
-const { blocks, warnings } = slackmd(md);
-// warnings: Array<{ code: string; message: string; line?: number }>
-```
-
-| Code | Meaning |
-|---|---|
-| `HEADER_TRUNCATED` | Heading exceeded 150 chars; rendered as bold rich_text instead of a header block (no text lost) |
-| `HEADER_FALLBACK_BOLD` | Heading with inline formatting fell back to bold `rich_text` |
-| `QUOTE_FLATTENED` | Blockquote content was flattened to plain text |
-| `LIST_ITEM_FLATTENED` | List item content was flattened |
-| `TABLE_ROWS_TRUNCATED` | Table had more rows than Slack's limit |
-| `TABLE_COLS_TRUNCATED` | Table had more columns than Slack's limit |
-| `HTML_STRIPPED` | Raw HTML was removed from output |
-| `BLOCK_LIMIT_EXCEEDED` | More than 50 blocks (Slack's per-message limit); blocks are returned unchanged — split them across multiple messages |
-| `MARKDOWN_BLOCK_CHAR_LIMIT` | `markdown` engine content exceeded 12,000 chars |
-| `EMPTY_BUTTONS` | `:::buttons` had no `::button` items; block skipped |
-| `EMPTY_FIELDS` | `:::fields` had no items; block skipped |
-| `UNKNOWN_DIRECTIVE` | Unrecognized `:::directive` name |
-| `UNKNOWN_FRONTMATTER_KEY` | Unrecognized key in YAML frontmatter |
-| `INVALID_FRONTMATTER_VALUE` | Known frontmatter key has an invalid value |
-| `FRONTMATTER_PARSE_ERROR` | YAML frontmatter could not be parsed |
-
----
-
-## Limits
-
-| Limit | Value | Warning |
-|---|---|---|
-| Blocks per message | 50 | `BLOCK_LIMIT_EXCEEDED` |
-| Header block text | 150 chars (falls back to bold rich_text; no text lost) | `HEADER_TRUNCATED` |
-| `markdown` block content | 12,000 chars | `MARKDOWN_BLOCK_CHAR_LIMIT` |
-
-These are Slack platform limits, not slackmd restrictions.
 
 ---
 
 ## API reference
 
-### `slackmd(md, options?)`
-
 ```ts
 import { slackmd } from "@heumsi/slackmd";
-import type { SlackmdOptions, SlackmdResult, Block, Warning } from "@heumsi/slackmd";
+import type {
+  Block, Engine, SlackmdOptions, SlackmdResult, TaskListStyle, Warning,
+} from "@heumsi/slackmd";
 
 function slackmd(md: string, options?: SlackmdOptions): SlackmdResult;
 ```
 
-**`SlackmdOptions`**
-
 ```ts
 interface SlackmdOptions {
   engine?: "rich_text" | "markdown"; // default: "rich_text"
-  headerLevel?: number;              // default: 2
+  headerLevel?: number;              // 1–6, default: 2
   taskList?: "unicode" | "emoji";    // default: "unicode"
 }
-```
 
-**`SlackmdResult`**
-
-```ts
 interface SlackmdResult {
   blocks: Block[];     // ready for chat.postMessage({ channel, blocks })
-  warnings: Warning[]; // never throws — problems go here
+  warnings: Warning[]; // never throws — problems are reported here
 }
 
 interface Warning {
@@ -433,39 +304,53 @@ interface Warning {
 }
 ```
 
-**Re-exported types:** `Block`, `SlackmdOptions`, `SlackmdResult`, `Warning`, `Engine`, `TaskListStyle`.
+---
+
+## Warnings and limits
+
+`slackmd` never throws. Whatever can't be represented exactly in Block Kit is handled gracefully and reported in `warnings` (`Array<{ code, message, line? }>`). The limits below are Slack platform constraints, not slackmd restrictions.
+
+| Code | Meaning |
+|---|---|
+| `HEADER_TRUNCATED` | Heading over 150 chars → rendered as bold `rich_text` (no text lost) |
+| `HEADER_FALLBACK_BOLD` | Heading with inline formatting → rendered as bold `rich_text` |
+| `QUOTE_FLATTENED` | Block content inside a blockquote was flattened to text |
+| `LIST_ITEM_FLATTENED` | Non-paragraph content in a list item was dropped |
+| `TABLE_ROWS_TRUNCATED` | Table exceeded 100 rows; extra rows dropped |
+| `TABLE_COLS_TRUNCATED` | Table exceeded 20 columns; extra cells dropped |
+| `HTML_STRIPPED` | Raw HTML was removed |
+| `BLOCK_LIMIT_EXCEEDED` | Over 50 blocks (Slack's per-message cap); output is unchanged — split across messages |
+| `MARKDOWN_BLOCK_CHAR_LIMIT` | `markdown` engine content exceeded 12,000 chars; split into multiple blocks |
+| `EMPTY_BUTTONS` | `:::buttons` had no `::button` items; block skipped |
+| `EMPTY_FIELDS` | `:::fields` had no items; block skipped |
+| `UNKNOWN_DIRECTIVE` | Unrecognized `:::directive` name |
+| `UNKNOWN_FRONTMATTER_KEY` | Unrecognized frontmatter key |
+| `INVALID_FRONTMATTER_VALUE` | Known frontmatter key with an invalid value |
+| `FRONTMATTER_PARSE_ERROR` | Frontmatter is not valid YAML |
 
 ---
 
 ## Roadmap
 
-- **Card / carousel directives** — native Slack card components when the API supports them
-- **Mention ID resolution** — `@username` → `<@U123>` with a user-lookup callback
-- **Attachment-color callouts** — colored sidebar via `attachments` for legacy surfaces
-- **50-block auto-split** — automatic message chunking when content exceeds the block limit
+- **Card / carousel directives** — native Slack card components
+- **Mention resolution** — `@username` → `<@U123>` via a user-lookup callback
+- **Attachment-color callouts** — colored sidebar via legacy `attachments`
+- **50-block auto-split** — automatic message chunking past the block cap
 
 ---
 
 ## Contributing
 
+Issues and pull requests are welcome — please include tests for new behavior. See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev setup, commit convention, and release process.
+
 ```bash
-git clone https://github.com/heumsi/slackmd.git
-cd slackmd
 npm install
-npm test        # run tests with vitest
-npm run build   # compile to dist/
+npm test
+npm run build
 ```
-
-Pull requests are welcome. Please include tests for new behavior.
-
----
-
-## Acknowledgements
-
-Conceptually modeled on [emailmd](https://www.emailmd.dev) — "Markdown in, render-target-safe markup out." If you've used emailmd, slackmd should feel immediately familiar.
 
 ---
 
 ## License
 
-MIT © heumsi 2026 — see [LICENSE](LICENSE).
+MIT © heumsi — see [LICENSE](LICENSE). Built in the spirit of [emailmd](https://www.emailmd.dev).
