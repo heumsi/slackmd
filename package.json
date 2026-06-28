@@ -24,7 +24,9 @@
   "bugs": {
     "url": "https://github.com/heumsi/slackmd/issues"
   },
-  "bin": { "slackmd": "./dist/cli.js" },
+  "bin": {
+    "slackmd": "dist/cli.js"
+  },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -35,8 +37,12 @@
       "require": "./dist/index.cjs"
     }
   },
-  "files": ["dist"],
-  "engines": { "node": ">=20" },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "publishConfig": {
     "access": "public",
     "provenance": true
