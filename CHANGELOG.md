@@ -1,6 +1,7 @@
 # Changelog
 
 All notable changes to this project are documented here.
+
 ## [0.1.1] - 2026-06-28
 
 ### Build & CI
@@ -12,6 +13,7 @@ All notable changes to this project are documented here.
 
 ### Miscellaneous
 - Normalize package.json bin path (npm pkg fix)
+
 ## [0.1.0] - 2026-06-27
 
 ### Bug Fixes

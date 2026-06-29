@@ -19,6 +19,12 @@ body = """
 {% endfor %}
 """
 trim = true
+# Ensure a blank line before each version header (e.g. "## [0.1.1]").
+# Postprocessors run per release body, where "## [" sits at the start, so we
+# prepend a newline; combined with git-cliff's body join this yields a blank line.
+postprocessors = [
+  { pattern = '## \[', replace = "\n## [" },
+]
 
 [git]
 conventional_commits = true
